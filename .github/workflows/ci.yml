@@ -1,17 +1,40 @@
 name: CI
 
-# Corre en cada PR (y en cada push a main). Es el "semáforo" del repo: si está en
-# rojo, no se mergea. La suite se agranda a medida que cada uno agrega tests.
-
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
+  pull_request:
 
 jobs:
-  check:
+  tests:
+    name: Tests y migraciones
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: turnos
+          POSTGRES_USER: turnos
+          POSTGRES_PASSWORD: turnos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U turnos -d turnos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: ci-secret-key
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: turnos
+      POSTGRES_USER: turnos
+      POSTGRES_PASSWORD: turnos
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,13 +42,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      # TODO (paso 02): cuando exista requirements.txt, reemplazar esta línea por
-      #   pip install -r requirements.txt
-      - name: Instalar Django
-        run: pip install "Django>=5.2,<6.0"
+      # Etapa 1 (objetivo 1): todavía no hay requirements.txt, alcanza con Django.
+      # Etapa 2 (desde el paso 02): se instala el archivo, con pytest incluido.
+      - name: Instalar dependencias
+        run: |
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install "Django>=5.2,<6.0"
+          fi
 
-      - name: Configuración del proyecto
-        run: python manage.py check
+      - name: Verificar que las migraciones estén commiteadas
+        run: python manage.py makemigrations --check --dry-run
 
-      - name: Tests
-        run: python manage.py test --verbosity 2
+      # Etapa 1: no hay tests, `manage.py test` pasa con 0 tests.
+      # Etapa 2: con pytest instalado, corre la suite real.
+      - name: Correr la suite
+        run: |
+          if [ -f requirements.txt ] && python -c "import pytest_django" 2>/dev/null; then
+            pytest
+          else
+            python manage.py test --verbosity 2
+          fi
