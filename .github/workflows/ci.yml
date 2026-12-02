@@ -1,0 +1,31 @@
+name: CI
+
+# Corre en cada PR (y en cada push a main). Es el "semáforo" del repo: si está en
+# rojo, no se mergea. La suite se agranda a medida que cada uno agrega tests.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # TODO (paso 02): cuando exista requirements.txt, reemplazar esta línea por
+      #   pip install -r requirements.txt
+      - name: Instalar Django
+        run: pip install "Django>=5.2,<6.0"
+
+      - name: Configuración del proyecto
+        run: python manage.py check
+
+      - name: Tests
+        run: python manage.py test --verbosity 2
