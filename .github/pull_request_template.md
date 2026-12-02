@@ -24,10 +24,11 @@ Closes #
 
 ## Revisión y aprobación
 
-- [ ] Lo revisó un compañero y dejó sus comentarios
+- [ ] Esteban lo revisó y aprobó
 
-> La aprobación y el merge son de **Esteban**, dueño del repositorio. El PR no
-> entra a `main` sin su aprobación. Los PRs de Esteban los decide él.
+> La revisión, la aprobación y el merge son de **Esteban**, dueño del repositorio.
+> Si el autor quiere una segunda mirada de un compañero, la pide en el issue: es
+> opcional y no habilita el merge.
 
 ## Checklist
 
