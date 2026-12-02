@@ -39,6 +39,6 @@ Ninguna
 ## Definition of Done
 
 - [ ] Tests agregados y en verde
-- [ ] PR abierto, revisado por un compañero y aprobado por Esteban
+- [ ] PR abierto, revisado y aprobado por Esteban
 - [ ] CI en verde
 - [ ] Issue cerrado con un comentario de una línea
